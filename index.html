@@ -621,10 +621,26 @@
   #zoomLbl{font-size:.75rem;color:var(--sub);min-width:3.2em;text-align:center;font-weight:700}
   #zoomCtl + #barBtns{margin-left:0}
   body.tvGolf #zoomCtl{display:none !important}
-  /* 大きくしたときは帯を折り返して、お題の名前がつぶれないようにする */
-  body.zoomed #bar{flex-wrap:wrap;row-gap:6px}
-  body.zoomed #miniOdai{flex:1 1 auto;min-width:min(16em,100%);max-width:none}
-  body.zoomed #barBtns{flex-wrap:wrap;justify-content:flex-end}
+  /* v6.3 大きくしたときはボタンを左の引き出し（☰）に、検索は浮かぶ箱（🔍）にしまって、帯を1段にする */
+  body.zoomed #miniOdai{flex:0 1 auto;min-width:min(12em,40%);max-width:none}
+  body.zoomed.playing #route{display:none}
+  body.zoomed #route{flex:1 1 0;min-width:2em}
+  body.zoomed #bar{gap:8px}
+  body.zoomed #barBtns, body.zoomed #zoomCtl{flex:none}
+  body.zoomed #barBtns{flex-wrap:nowrap;gap:4px}
+  body.zoomed #barBtns > button{display:none}
+  body.zoomed #barBtns > #teeoff:not([hidden]), body.zoomed #barBtns > #backBtn:not([hidden]), body.zoomed #barBtns > #menuBtn{display:inline-block}
+  body.zoomed.playing #barBtns > #findToggle:not([hidden]){display:inline-block}
+  body.zoomed #backBtn{font-size:0;padding:3px 9px}
+  body.zoomed #backBtn::before{content:"↩️";font-size:1.05rem}
+  body.zoomed #findbar:not(.open){display:none}
+  body.zoomed #findbar.open{position:absolute;top:8px;right:14px;z-index:5;border:1px solid #c8ccd1;border-radius:10px;box-shadow:0 6px 24px #0003;flex-wrap:wrap;max-width:calc(100% - 28px)}
+  body.zoomed #viewerWrap{position:relative}
+  body.zoomed #menuPop{left:0 !important;top:0 !important;bottom:0;border-radius:0 14px 14px 0;min-width:13em;padding:14px 8px;display:flex;flex-direction:column;gap:4px;box-shadow:6px 0 30px #0004;animation:drawerIn .18s ease-out}
+  body.zoomed #menuPop[hidden]{display:none}
+  body.zoomed #menuPop button[data-for="backBtn"], body.zoomed #menuPop button[data-for="toHome"]{display:none}
+  body.zoomed #menuPop button{font-size:1.05rem;padding:12px 14px}
+  @keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
   /* v6.1 帯のゴールにカーソルを乗せると概要の最初だけ出る */
   #moTip{position:fixed;z-index:60;max-width:min(420px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:10px;padding:8px 12px;font-size:.88rem;line-height:1.55;box-shadow:0 6px 24px #0003;pointer-events:none}
   .moArrow{color:var(--sub);flex:none}
@@ -812,7 +828,7 @@
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v6.2</span>
+  <span id="ver">v6.3</span>
   <div id="zoomCtl"><button id="zoomDn">A−</button><span id="zoomLbl">100%</span><button id="zoomUp">A＋</button></div>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
@@ -836,6 +852,7 @@
   <button data-for="savedBtn" data-t="savedList"></button>
   <button data-for="shareOdai" data-t="share"></button>
   <button data-for="stampBtn" data-t="stampTitle"></button>
+  <button data-for="tvBtnGolf" data-t="tvBtn"></button>
   <button data-for="gearBtn" data-t="settings"></button>
   <button data-for="helpBtnGame" data-t="helpBtn"></button>
   <button data-for="toHome" data-t="toHome"></button>
@@ -873,7 +890,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.2</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.3</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -902,7 +919,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.2</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.3</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
@@ -3120,6 +3137,7 @@ function fillFrame(frame, parsed, onClick, extraCss){
       const doc = frame.contentDocument;
       if(!doc || !doc.body) return;
       doc.addEventListener("click", catUiClick, true);
+      if(frame.id === "frame") doc.addEventListener("keydown", gameKeys);
       doc.addEventListener("click", onClick);
       fixMaps(doc);
       resolve(doc);
@@ -3384,6 +3402,7 @@ $("menuBtn").addEventListener("click", e=>{
     if(b.dataset.for === "newBtn" || b.dataset.for === "saveOdai") b.textContent = src.textContent;
   });
   pop.hidden = false;
+  if(document.body.classList.contains("zoomed")) return;
   const r = $("menuBtn").getBoundingClientRect();
   pop.style.top = (r.bottom + 6) + "px";
   pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 8)) + "px";
@@ -3395,6 +3414,28 @@ $("menuPop").addEventListener("click", e=>{
   $(b.dataset.for).click();
 });
 document.addEventListener("click", e=>{ if(!e.target.closest("#menuPop,#menuBtn")) $("menuPop").hidden = true; });
+function findOpen(){
+  if(state.screen !== "game" || !state.rules.allowSearch || $("findbar").hidden) return false;
+  $("findbar").classList.add("open");
+  $("sInput").focus(); $("sInput").select();
+  return true;
+}
+function findClose(){
+  const fb = $("findbar");
+  if(!fb.classList.contains("open")) return false;
+  fb.classList.remove("open");
+  if($("sInput").value){ $("sInput").value = ""; $("sInput").dispatchEvent(new Event("input")); }
+  return true;
+}
+function gameKeys(e){
+  if((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === "f" || e.key === "F")){
+    if(findOpen()) e.preventDefault();
+  }else if(e.key === "Escape"){
+    if(!$("menuPop").hidden){ $("menuPop").hidden = true; return; }
+    if(document.body.classList.contains("zoomed")) findClose();
+  }
+}
+document.addEventListener("keydown", gameKeys);
 $("findToggle").addEventListener("click", ()=>{
   const fb = $("findbar");
   fb.classList.toggle("open");
@@ -3664,7 +3705,9 @@ const UI_SCALES = ["1", "1.25", "1.5", "1.8"];
 function curScale(){ const v = parseFloat(settings.uiScale); return v > 0 ? v : 1; }
 function applyScale(){
   const z = curScale();
-  ["bar", "odai", "findbar", "mpStrip"].forEach(id => { const el = $(id); if(el) el.style.zoom = z === 1 ? "" : String(z); });
+  $("menuPop").hidden = true;
+  $("menuBtn").textContent = z > 1 ? "☰" : "⋯";
+  ["bar", "odai", "findbar", "mpStrip", "menuPop"].forEach(id => { const el = $(id); if(el) el.style.zoom = z === 1 ? "" : String(z); });
   $("zoomLbl").textContent = Math.round(z * 100) + "%";
   document.body.classList.toggle("zoomed", z > 1);
   const i = UI_SCALES.indexOf(String(settings.uiScale));
