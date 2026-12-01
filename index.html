@@ -221,7 +221,7 @@
   /* v6.5 しりとりは工事中（札を5回クリックで開く） */
   .gameCard{position:relative}
   .gameCard.locked > :not(.wipTag){opacity:.38;filter:grayscale(1);pointer-events:none}
-  .wipTag{position:absolute;top:8px;right:10px;z-index:1;background:#f2b705;color:#1a1a1a;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .wipTag{position:absolute;top:8px;right:10px;z-index:1;background:#f2b705;color:#1a1a1a;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;cursor:default;user-select:none;-webkit-user-select:none}
   #hShiriRec.locked{opacity:.38;filter:grayscale(1);pointer-events:none}
   .gameCards2 .gameCard > p{flex:1}
   .gameCards2 .prime{width:100%;padding:12px;font-size:1rem;font-weight:700;border-radius:12px;color:#fff;border:0}
@@ -833,7 +833,7 @@
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v6.5</span>
+  <span id="ver">v6.6</span>
   <div id="zoomCtl"><button id="zoomDn">A−</button><span id="zoomLbl">100%</span><button id="zoomUp">A＋</button></div>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
@@ -895,7 +895,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.5</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.6</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -924,7 +924,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.5</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.6</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
