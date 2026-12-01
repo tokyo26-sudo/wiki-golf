@@ -218,6 +218,11 @@
   .gcMine{border-top:5px solid var(--flag)}
   .gameCards2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .gameCards2 .gameCard{margin:0;display:flex;flex-direction:column}
+  /* v6.5 しりとりは工事中（札を5回クリックで開く） */
+  .gameCard{position:relative}
+  .gameCard.locked > :not(.wipTag){opacity:.38;filter:grayscale(1);pointer-events:none}
+  .wipTag{position:absolute;top:8px;right:10px;z-index:1;background:#f2b705;color:#1a1a1a;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;cursor:pointer;user-select:none;-webkit-user-select:none}
+  #hShiriRec.locked{opacity:.38;filter:grayscale(1);pointer-events:none}
   .gameCards2 .gameCard > p{flex:1}
   .gameCards2 .prime{width:100%;padding:12px;font-size:1rem;font-weight:700;border-radius:12px;color:#fff;border:0}
   .gcShiri .prime{background:#36c}
@@ -828,7 +833,7 @@
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v6.4</span>
+  <span id="ver">v6.5</span>
   <div id="zoomCtl"><button id="zoomDn">A−</button><span id="zoomLbl">100%</span><button id="zoomUp">A＋</button></div>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
@@ -890,7 +895,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.4</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.5</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -919,7 +924,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.4</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.5</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
@@ -936,11 +941,13 @@
       </div>
       <div class="gameCards2">
         <div class="gameCard gcShiri">
+          <span class="wipTag" data-t="wipTag" hidden></span>
           <h2 data-t="gcGoalShiri"></h2>
           <p data-t="gcGoalShiriD"></p>
           <button id="hShiri" class="prime" data-t="gcPlay"></button>
         </div>
         <div class="gameCard gcMine">
+          <span class="wipTag" data-t="wipTag" hidden></span>
           <h2><span id="mineIcon">💣</span> <span data-t="gcMineShiri"></span></h2>
           <p data-t="gcMineShiriD"></p>
           <button id="hMine" class="prime" data-t="gcPlay"></button>
@@ -2452,6 +2459,8 @@ Object.assign(STR["zh-hant"], {shLifeNote0:"無 ♥：一次出局。失誤一�
 Object.assign(STR["zh-hans"], {shLifeNote0:"无 ♥：一次出局。失误一次就淘汰", shPassLife:"⏭️ 跳过（♥−1）"});
 /* v5.3 観客画面 */
 Object.assign(STR["ja"], {tvBtn:"📺 観客画面", tvWait:"メインの画面を待っています…（同じブラウザで「📺 観客画面」を押した画面とつながります）", tvSetup:"準備中…", tvNow:"いまの記事", tvPick:"お題を選んでいます…", tvHomeSub:"このあと始まるゲームがここに映ります", tvTip:"この窓をモニタに移して全画面に（Chromecastは「タブをキャスト」、Zoomは「ウィンドウを共有」）"});
+Object.assign(STR["ja"], {wipTag:"🚧 工事中", wipOpen:"しりとりを開けました"});
+Object.assign(STR["en"], {wipTag:"🚧 Under construction", wipOpen:"Shiritori unlocked"});
 Object.assign(STR["ja"], {uiScale:"文字の大きさ", uiScaleN:["ふつう", "大", "特大", "超特大"], zoomTip:"文字の大きさ"});
 Object.assign(STR["en"], {uiScale:"Text size", uiScaleN:["Normal", "Large", "X-Large", "XX-Large"], zoomTip:"Text size"});
 Object.assign(STR["ja"], {slotSeen:n=>`🔍 しらべ中…（${n}本目）`, slotLooking:"🔍 しらべ中…", tvLobby:"まもなくスタート！"});
@@ -7014,10 +7023,30 @@ function shEnterKind(kind){
   }
   showHome("shiri");
 }
+const SH_OPEN_KEY = "wgShiriOpen";
+function shLocked(){ try{ return localStorage.getItem(SH_OPEN_KEY) !== "1"; }catch(_){ return true; } }
+function applyShLock(){
+  const lk = shLocked();
+  document.querySelectorAll(".gcShiri, .gcMine").forEach(c => c.classList.toggle("locked", lk));
+  document.querySelectorAll(".wipTag").forEach(t => t.hidden = !lk);
+  ["hShiri", "hMine", "hShiriRec"].forEach(id => $(id).disabled = lk);
+  $("hShiriRec").classList.toggle("locked", lk);
+}
+let wipTaps = [];
+document.querySelectorAll(".wipTag").forEach(t => t.addEventListener("click", () => {
+  const now = Date.now(); wipTaps = wipTaps.filter(x => now - x < 3000); wipTaps.push(now);
+  if(wipTaps.length >= 5){
+    wipTaps = [];
+    try{ localStorage.setItem(SH_OPEN_KEY, "1"); }catch(_){}
+    applyShLock(); toast(T("wipOpen"));
+  }
+}));
+applyShLock();
 $("hShiri").addEventListener("click", () => shEnterKind("goal"));
 $("hMine").addEventListener("click", () => shEnterKind("foot"));
 let mineTaps = [];
 $("mineIcon").addEventListener("click", () => {          // 💣を5回タップでひみつの爆弾しりとり
+  if(shLocked()) return;
   const now = Date.now(); mineTaps = mineTaps.filter(t => now - t < 3000); mineTaps.push(now);
   if(mineTaps.length >= 5){ mineTaps = []; toast(T("shSecret")); shEnterKind("bomb"); }
 });
