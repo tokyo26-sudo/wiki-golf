@@ -615,6 +615,16 @@
   #moGoal::before{content:"🚩 "}
   #miniOdai #moGoal{color:var(--flag) !important;font-size:1.38rem;font-weight:900;max-width:20em}
   @media (max-width:720px){ #miniOdai #moGoal{font-size:1.2rem} }
+  /* v6.2 文字の大きさ（A− A＋） */
+  #zoomCtl{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+  #zoomCtl button{padding:5px 9px;font-weight:800;font-size:.9rem;line-height:1}
+  #zoomLbl{font-size:.75rem;color:var(--sub);min-width:3.2em;text-align:center;font-weight:700}
+  #zoomCtl + #barBtns{margin-left:0}
+  body.tvGolf #zoomCtl{display:none !important}
+  /* 大きくしたときは帯を折り返して、お題の名前がつぶれないようにする */
+  body.zoomed #bar{flex-wrap:wrap;row-gap:6px}
+  body.zoomed #miniOdai{flex:1 1 auto;min-width:min(16em,100%);max-width:none}
+  body.zoomed #barBtns{flex-wrap:wrap;justify-content:flex-end}
   /* v6.1 帯のゴールにカーソルを乗せると概要の最初だけ出る */
   #moTip{position:fixed;z-index:60;max-width:min(420px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:10px;padding:8px 12px;font-size:.88rem;line-height:1.55;box-shadow:0 6px 24px #0003;pointer-events:none}
   .moArrow{color:var(--sub);flex:none}
@@ -797,13 +807,13 @@
 
 <section id="bar">
   <button id="titleBtnBar" class="titleBtn">🏠</button>
-  <div id="moTip" hidden></div>
   <div id="miniOdai" hidden><span id="moTag"></span><button class="mo" id="moStart"></button><span class="moArrow">→</span><button class="mo" id="moGoal"></button></div>
   <div class="stat"><div class="num" id="strokeNum">0</div><div class="lbl" data-t="strokes"></div></div>
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v6.1</span>
+  <span id="ver">v6.2</span>
+  <div id="zoomCtl"><button id="zoomDn">A−</button><span id="zoomLbl">100%</span><button id="zoomUp">A＋</button></div>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
     <button id="backBtn" hidden data-t="back"></button>
@@ -851,6 +861,7 @@
 <pre id="mpLog" hidden></pre>
 
 <div id="pop" hidden></div>
+<div id="moTip" hidden></div>
 
 <div id="reader" class="overlay">
   <div class="panel">
@@ -862,7 +873,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.1</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.2</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -891,7 +902,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.1</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.2</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
@@ -2311,7 +2322,7 @@ function browserLang(){
   return "en";
 }
 const DEFAULTS = {lang:browserLang(), zhVariant:"auto", difficulty:"normal", allowCategory:true, allowBack:true,
-                  allowSearch:true, timeLimit:0, pageLimit:0, goalView:"full", shape:"wide", routeImg:"hide", theme:"auto"};
+                  allowSearch:true, timeLimit:0, pageLimit:0, goalView:"full", shape:"wide", routeImg:"hide", theme:"auto", uiScale:"1"};
 const RULE_KEYS = ["lang","difficulty","allowCategory","allowBack","allowSearch","timeLimit","pageLimit","goalView"];
 
 let settings = {...DEFAULTS};
@@ -2424,6 +2435,8 @@ Object.assign(STR["zh-hant"], {shLifeNote0:"無 ♥：一次出局。失誤一�
 Object.assign(STR["zh-hans"], {shLifeNote0:"无 ♥：一次出局。失误一次就淘汰", shPassLife:"⏭️ 跳过（♥−1）"});
 /* v5.3 観客画面 */
 Object.assign(STR["ja"], {tvBtn:"📺 観客画面", tvWait:"メインの画面を待っています…（同じブラウザで「📺 観客画面」を押した画面とつながります）", tvSetup:"準備中…", tvNow:"いまの記事", tvPick:"お題を選んでいます…", tvHomeSub:"このあと始まるゲームがここに映ります", tvTip:"この窓をモニタに移して全画面に（Chromecastは「タブをキャスト」、Zoomは「ウィンドウを共有」）"});
+Object.assign(STR["ja"], {uiScale:"文字の大きさ", uiScaleN:["ふつう", "大", "特大", "超特大"], zoomTip:"文字の大きさ"});
+Object.assign(STR["en"], {uiScale:"Text size", uiScaleN:["Normal", "Large", "X-Large", "XX-Large"], zoomTip:"Text size"});
 Object.assign(STR["ja"], {slotSeen:n=>`🔍 しらべ中…（${n}本目）`, slotLooking:"🔍 しらべ中…", tvLobby:"まもなくスタート！"});
 Object.assign(STR["en"], {slotSeen:n=>`🔍 Looking… (${n} checked)`, slotLooking:"🔍 Looking…", tvLobby:"Starting soon!"});
 Object.assign(STR["ja"], {titleQQuit:"やめてタイトルにもどる？", titleQRoom:"部屋から出てタイトルにもどる？"});
@@ -2458,6 +2471,7 @@ function applyUI(){
   $("myName").placeholder = T("namePh");
   $("gearBtn").title = T("settings");
   document.querySelectorAll(".titleBtn").forEach(x => x.title = T("toHome"));
+  $("zoomDn").title = $("zoomUp").title = T("zoomTip");
   $("savedBtn").title = T("savedList");
   updateSaveBtn();
   if(typeof mpControls === "function"){ mpControls(); renderHome(); }
@@ -2985,14 +2999,16 @@ function buildDoc(p, extraCss = ""){
   const pageClass = "page-" + p.title.replace(/[^\w\u0080-￿]/g,"_");
   const htmlLang = lang === "zh" ? v : lang;
   return `<!DOCTYPE html>
-<html class="client-nojs skin-theme-clientpref-day vector-feature-limited-width-clientpref-1 vector-feature-page-tools-pinned-disabled vector-feature-main-menu-pinned-disabled vector-toc-not-available" lang="${htmlLang}" dir="ltr">
+<html class="client-nojs skin-theme-clientpref-day vector-feature-limited-width-clientpref-0 vector-feature-page-tools-pinned-disabled vector-feature-main-menu-pinned-disabled vector-toc-not-available" lang="${htmlLang}" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <base href="https://${wikiHost(lang)}/" target="_top">
 ${skinCss(lang).map(u=>`<link rel="stylesheet" href="${u}">`).join("\n")}
 <style>
-  .mw-page-container{padding:0 28px;max-width:1080px;margin:0 auto}
+  .mw-page-container{padding:0 28px;max-width:none !important;margin:0 auto}
+  .mw-content-container,.mw-body,.vector-body{max-width:none !important}
+  ${curScale() !== 1 ? `html{zoom:${curScale()}}` : ""}
   .mw-page-container-inner{display:block}
   .mw-body{padding-top:12px}
   a.golf-blocked{cursor:${BLOCK_CURSOR}}
@@ -3422,7 +3438,9 @@ $("moGoal").addEventListener("pointerenter", e => {
   if(e.pointerType !== "mouse" || !state.goal || eff().goalView === "title" || !$("pop").hidden) return;
   const t = moTipText(state.goal.extract);
   if(!t) return;
-  const tip = $("moTip"); tip.textContent = t; tip.hidden = false;
+  const tip = $("moTip"); tip.textContent = t;
+  const z = curScale(); tip.style.fontSize = (0.88 * z) + "rem"; tip.style.maxWidth = `min(${Math.round(420 * z)}px,90vw)`;
+  tip.hidden = false;
   const r = $("moGoal").getBoundingClientRect();
   tip.style.left = Math.max(12, Math.min(r.left, innerWidth - tip.offsetWidth - 12)) + "px";
   tip.style.top = (r.bottom + 6) + "px";
@@ -3550,6 +3568,7 @@ function schema(){
     {head:T("hView")},
     {key:"goalView", label:T("view"), note:T("viewNote"), rule:true, opts:[["full",T("full")],["summary",T("summary")],["title",T("titleOnly")]]},
     {key:"theme", label:T("theme"), opts:[["auto",T("themeAuto")],["light",T("themeLight")],["dark",T("themeDark")]]},
+    {key:"uiScale", label:T("uiScale"), opts:UI_SCALES.map((v, i) => [v, T("uiScaleN")[i]])},
     {head:T("hImg")},
     {key:"shape", label:T("shape"), opts:[["wide",T("wide")],["square",T("square")]]},
     {key:"routeImg", label:T("routeImg"), note:T("routeNote"), opts:[["hide",T("routeHide")],["show",T("routeShow")]]}
@@ -3625,6 +3644,7 @@ function changeSetting(key, val){
   if(key === "goalView"){ fillCard("goal"); hidePop(); }
   if(key === "timeLimit" && !state.playing) resetClockLabel();
   if(key === "theme") applyTheme();
+  if(key === "uiScale") applyScale();
   if(key === "difficulty" && old !== val && state.screen === "game") toast(T("nextOdai"));
   renderHome();
   mpRulesChanged();
@@ -3639,6 +3659,37 @@ $("gearBtn").addEventListener("click", ()=>{ buildSettings(); $("settings").clas
 $("settingsClose").addEventListener("click", ()=> $("settings").classList.remove("show"));
 $("settings").addEventListener("click", e=>{ if(e.target.id === "settings") $("settings").classList.remove("show"); });
 
+/* v6.2 文字の大きさ：帯・お題カード・検索の行・参加者ならびと記事をまとめて拡大 */
+const UI_SCALES = ["1", "1.25", "1.5", "1.8"];
+function curScale(){ const v = parseFloat(settings.uiScale); return v > 0 ? v : 1; }
+function applyScale(){
+  const z = curScale();
+  ["bar", "odai", "findbar", "mpStrip"].forEach(id => { const el = $(id); if(el) el.style.zoom = z === 1 ? "" : String(z); });
+  $("zoomLbl").textContent = Math.round(z * 100) + "%";
+  document.body.classList.toggle("zoomed", z > 1);
+  const i = UI_SCALES.indexOf(String(settings.uiScale));
+  $("zoomDn").disabled = i <= 0; $("zoomUp").disabled = i >= UI_SCALES.length - 1;
+  $("moTip").hidden = true;
+  const fr = $("frame");
+  try{
+    const d = fr.contentDocument;
+    if(d && d.documentElement && d.body){
+      const sec = artSecOf(fr);
+      d.documentElement.style.zoom = z === 1 ? "1" : String(z);
+      if(sec){ const A = artTops(fr); if(A){ const [k, f] = sec; const a = k < 0 ? 0 : (A.tops[k] ?? 0), b = k + 1 < A.tops.length ? A.tops[k + 1] : A.end; A.w.scrollTo(0, Math.max(0, a + f * (b - a) - 8)); } }
+    }
+  }catch(_){}
+}
+function stepScale(dir){
+  const i = Math.max(0, UI_SCALES.indexOf(String(settings.uiScale)));
+  const j = Math.min(UI_SCALES.length - 1, Math.max(0, i + dir));
+  if(i === j) return;
+  settings.uiScale = UI_SCALES[j];
+  saveSettings(); applyScale();
+  toast(T("uiScale") + "：" + T("uiScaleN")[j]);
+}
+$("zoomDn").addEventListener("click", () => stepScale(-1));
+$("zoomUp").addEventListener("click", () => stepScale(1));
 function applyTheme(){
   const t = settings.theme;
   if(t === "light" || t === "dark") document.documentElement.dataset.theme = t;
@@ -6947,7 +6998,7 @@ function tvSnap(){
       result:R ? {ok:R.success, head:$("winHead").textContent, strokes:R.strokes, time:fmtTime(R.elapsed), best:$("winBest").hidden ? "" : $("winBest").innerText} : null,
       players:m ? [...m.players.values()].filter(x => !x.left && x.inRound !== false).map(x => ({name:x.name, strokes:x.strokes, done:x.done, success:x.success, on:!!(m.tvFocus && x.id === m.tvFocus)})) : null,
       art:tvArtSnap(), slot:slotSnap(["start", "goal"]),
-      sp:state.start, gp:state.goal, theme:document.documentElement.dataset.theme || "",
+      sp:state.start, gp:state.goal, theme:document.documentElement.dataset.theme || "", scale:settings.uiScale,
       route2:state.route.map(x => ({shown:x.shown || x.title, back:!!x.back, forced:!!x.forced}))};
   }
   return {kind:"home"};
@@ -7153,6 +7204,7 @@ function tvGolfReal(S){
   if(S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
   else delete document.documentElement.dataset.theme;
   state.screen = "game";
+  if(S.scale && S.scale !== settings.uiScale){ settings.uiScale = S.scale; applyScale(); }
   if(!tvR){
     const who = mk("div", ""); who.id = "tvWho"; who.hidden = true;
     const load = mk("div", "", T("loading")); load.id = "tvLoad"; load.hidden = true;
@@ -7331,6 +7383,7 @@ async function tvArtStep(){
 /* ════════ はじまり ════════ */
 if(TV_MODE) tvBoot(); else {
 applyTheme();
+applyScale();
 setTimeout(() => { if(!state.challenge) golfPrefetch(); }, 1500);   // v5.2 タイトル画面にいる間に最初のお題も用意しておく
 state.challenge = parseChallenge();
 const roomQ = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
