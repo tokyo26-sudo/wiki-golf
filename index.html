@@ -828,7 +828,7 @@
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v6.3</span>
+  <span id="ver">v6.4</span>
   <div id="zoomCtl"><button id="zoomDn">A−</button><span id="zoomLbl">100%</span><button id="zoomUp">A＋</button></div>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
@@ -890,7 +890,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.3</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.4</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -919,7 +919,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.3</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.4</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
@@ -3136,8 +3136,11 @@ function fillFrame(frame, parsed, onClick, extraCss){
     frame.onload = ()=>{
       const doc = frame.contentDocument;
       if(!doc || !doc.body) return;
+      if(frame.id === "frame"){
+        doc.addEventListener("keydown", gameKeys);
+        doc.addEventListener("click", e => { if(closeFloaters()){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // v6.4 開いてたら閉じるだけ（リンクには進まない）
+      }
       doc.addEventListener("click", catUiClick, true);
-      if(frame.id === "frame") doc.addEventListener("keydown", gameKeys);
       doc.addEventListener("click", onClick);
       fixMaps(doc);
       resolve(doc);
@@ -3413,7 +3416,17 @@ $("menuPop").addEventListener("click", e=>{
   $("menuPop").hidden = true;
   $(b.dataset.for).click();
 });
-document.addEventListener("click", e=>{ if(!e.target.closest("#menuPop,#menuBtn")) $("menuPop").hidden = true; });
+document.addEventListener("click", e=>{
+  if(!e.target.closest("#menuPop,#menuBtn")) $("menuPop").hidden = true;
+  if(document.body.classList.contains("zoomed") && !e.target.closest("#findbar,#findToggle")) $("findbar").classList.remove("open");
+});
+/* v6.4 引き出し・浮かぶ検索の箱が開いていたら閉じる（検索のしるしは残す）。閉じたら true */
+function closeFloaters(){
+  let did = false;
+  if(!$("menuPop").hidden){ $("menuPop").hidden = true; did = true; }
+  if(document.body.classList.contains("zoomed") && $("findbar").classList.contains("open")){ $("findbar").classList.remove("open"); did = true; }
+  return did;
+}
 function findOpen(){
   if(state.screen !== "game" || !state.rules.allowSearch || $("findbar").hidden) return false;
   $("findbar").classList.add("open");
