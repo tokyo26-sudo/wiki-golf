@@ -230,7 +230,21 @@
   .shTopRow{display:flex;justify-content:space-between;align-items:center}
   .tvTxt{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;font-size:.85rem}
   body.tvMode{overflow:hidden;background:#0b1410}
-  body.tvMode > *:not(#tv):not(#shBombPop){display:none !important}
+  body.tvMode:not(.tvGolf) > *:not(#tv):not(#shBombPop){display:none !important}
+  /* v6.0 ゴルフの観客画面は操作画面とおなじ見た目（ボタン類は出さない） */
+  body.tvMode.tvGolf{background:var(--bg)}
+  body.tvMode.tvGolf > :not(#odai):not(#bar):not(#main):not(#tvGolfRes){display:none !important}
+  body.tvGolf #titleBtnBar, body.tvGolf #barBtns, body.tvGolf #ver, body.tvGolf #findbar, body.tvGolf #odai .btns{display:none !important}
+  body.tvGolf .card, body.tvGolf #miniOdai .mo, body.tvGolf #mpStrip .chip{pointer-events:none}
+  body.tvGolf #viewerWrap{position:relative}
+  body.tvGolf #mpStrip{padding:4px 4px 4px}
+  #tvWho{position:absolute;top:8px;right:14px;z-index:3;background:#36c;color:#fff;font-weight:800;font-size:.9rem;padding:3px 12px;border-radius:999px;box-shadow:0 2px 8px #0004}
+  #tvLoad{position:absolute;left:12px;bottom:10px;z-index:3;background:#000a;color:#fff;font-size:.8rem;padding:3px 10px;border-radius:999px}
+  #tvGolfRes{position:fixed;left:50%;top:55%;transform:translate(-50%,-50%);z-index:50;background:var(--card);color:var(--ink);border:2px solid var(--goal);border-radius:16px;padding:18px 30px;min-width:340px;max-width:90vw;text-align:center;box-shadow:0 10px 40px #0006}
+  #tvGolfRes.ng{border-color:var(--flag)}
+  #tvGolfRes .h{font-size:1.6rem;font-weight:900}
+  #tvGolfRes .s{color:var(--sub);margin-top:4px}
+  #tvGolfRes .best{white-space:pre-line;font-size:.95rem;margin-top:6px}
   #tv{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
   #tvStage{width:1280px;height:720px;flex:none;transform-origin:center center;background:var(--bg);color:var(--ink);padding:22px 30px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;overflow:hidden;font-size:18px}
   #tvStage .tvHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
@@ -599,7 +613,10 @@
   #miniOdai .mo{border:0;background:transparent;padding:2px 4px;font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:17em;color:var(--ink)}
   #moStart::before{content:"🏌️ "}
   #moGoal::before{content:"🚩 "}
-  #moGoal{color:var(--flag) !important}
+  #miniOdai #moGoal{color:var(--flag) !important;font-size:1.38rem;font-weight:900;max-width:20em}
+  @media (max-width:720px){ #miniOdai #moGoal{font-size:1.2rem} }
+  /* v6.1 帯のゴールにカーソルを乗せると概要の最初だけ出る */
+  #moTip{position:fixed;z-index:60;max-width:min(420px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--flag);border-radius:10px;padding:8px 12px;font-size:.88rem;line-height:1.55;box-shadow:0 6px 24px #0003;pointer-events:none}
   .moArrow{color:var(--sub);flex:none}
   #moTag{flex:none;font-size:.7rem;padding:1px 8px;border-radius:999px;background:#fff4d6;color:#5a4300;white-space:nowrap}
   #moTag:empty{display:none}
@@ -780,12 +797,13 @@
 
 <section id="bar">
   <button id="titleBtnBar" class="titleBtn">🏠</button>
+  <div id="moTip" hidden></div>
   <div id="miniOdai" hidden><span id="moTag"></span><button class="mo" id="moStart"></button><span class="moArrow">→</span><button class="mo" id="moGoal"></button></div>
   <div class="stat"><div class="num" id="strokeNum">0</div><div class="lbl" data-t="strokes"></div></div>
   <div class="stat"><div class="num" id="clockNum">0:00</div><div class="lbl" id="clockLbl"></div></div>
   <div class="stat" id="pageStat" hidden><div class="num" id="pageNum">0</div><div class="lbl" data-t="pageLeft"></div></div>
   <div id="route"></div>
-  <span id="ver">v5.9</span>
+  <span id="ver">v6.1</span>
   <div id="barBtns">
     <button id="teeoff" disabled data-t="teeoff"></button>
     <button id="backBtn" hidden data-t="back"></button>
@@ -844,7 +862,7 @@
 
 <div id="settings" class="overlay">
   <div class="panel">
-    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v5.9</small></h2>
+    <h2><span data-t="settings"></span> <small style="font-size:.65rem;font-weight:400;color:var(--sub)">v6.1</small></h2>
     <p class="lockNote" id="lockNote" hidden></p>
     <button id="quitHole" class="quit" hidden></button>
     <button id="toHome" data-t="toHome"></button>
@@ -873,7 +891,7 @@
 <div id="home">
   <button id="titleBtnHome" class="titleBtn">🏠</button>
   <div class="homeInner">
-    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v5.9</small></div>
+    <div class="homeHead"><h1>🎮 <span data-t="gamesName"></span></h1><p data-t="gamesAbout"></p><small>v6.1</small></div>
 
     <section id="homeMain">
       <div class="homeCard homeLang" id="homeLang"></div>
@@ -3393,6 +3411,24 @@ $("moGoal").addEventListener("click", ()=>{
   else if(v === "summary") $("pop").hidden ? showPop("goal", $("moGoal")) : hidePop();
 });
 function hidePop(){ clearTimeout(popTimer); $("pop").hidden = true; }
+function moTipText(ex){
+  ex = (ex || "").replace(/\s+/g, " ").trim();
+  if(ex.length <= 100) return ex;
+  const cut = ex.slice(0, 100), dot = cut.lastIndexOf("。");
+  if(dot >= 59) return cut.slice(0, dot + 1);
+  return ex.slice(0, 90) + "…";
+}
+$("moGoal").addEventListener("pointerenter", e => {
+  if(e.pointerType !== "mouse" || !state.goal || eff().goalView === "title" || !$("pop").hidden) return;
+  const t = moTipText(state.goal.extract);
+  if(!t) return;
+  const tip = $("moTip"); tip.textContent = t; tip.hidden = false;
+  const r = $("moGoal").getBoundingClientRect();
+  tip.style.left = Math.max(12, Math.min(r.left, innerWidth - tip.offsetWidth - 12)) + "px";
+  tip.style.top = (r.bottom + 6) + "px";
+});
+$("moGoal").addEventListener("pointerleave", () => { $("moTip").hidden = true; });
+$("moGoal").addEventListener("click", () => { $("moTip").hidden = true; });
 
 ["start","goal"].forEach(role=>{
   const card = $(role), title = card.querySelector(".title"), img = card.querySelector("img");
@@ -6900,6 +6936,7 @@ function tvSnap(){
   if(state.screen === "home" && state.homeView === "lobby" && state.mp){
     const m = state.mp;
     return {kind:"golf", lobby:true, start:SLOT.start ? null : tvCardOf(state.start), goal:SLOT.goal ? null : tvCardOf(state.goal), slot:slotSnap(["start", "goal"]),
+      sp:SLOT.start ? null : state.start, gp:SLOT.goal ? null : state.goal, theme:document.documentElement.dataset.theme || "",
       route:[], players:[...m.players.values()].filter(x => !x.left).map(x => ({name:x.name, strokes:0, done:false}))};
   }
   if(state.screen === "game"){
@@ -6909,7 +6946,9 @@ function tvSnap(){
       clock:$("clockNum").textContent, clockLbl:$("clockLbl").textContent, warn:$("clockNum").classList.contains("warn"),
       result:R ? {ok:R.success, head:$("winHead").textContent, strokes:R.strokes, time:fmtTime(R.elapsed), best:$("winBest").hidden ? "" : $("winBest").innerText} : null,
       players:m ? [...m.players.values()].filter(x => !x.left && x.inRound !== false).map(x => ({name:x.name, strokes:x.strokes, done:x.done, success:x.success, on:!!(m.tvFocus && x.id === m.tvFocus)})) : null,
-      art:tvArtSnap(), slot:slotSnap(["start", "goal"])};
+      art:tvArtSnap(), slot:slotSnap(["start", "goal"]),
+      sp:state.start, gp:state.goal, theme:document.documentElement.dataset.theme || "",
+      route2:state.route.map(x => ({shown:x.shown || x.title, back:!!x.back, forced:!!x.forced}))};
   }
   return {kind:"home"};
 }
@@ -6993,6 +7032,10 @@ function tvShow(S){
   const st = $("tvStage"); tvTimerEl = null; tvTurnEnds = 0;
   tvSlotSync(S.slot || null);
   setTimeout(slotPaint, 0);
+  if(S.kind === "golf") return tvGolfReal(S);
+  document.body.classList.remove("tvGolf");
+  document.documentElement.dataset.theme = "dark";
+  state.screen = "home";
   if(S.kind === "golf" && S.art) return tvGolfArt(S);
   tvA = null;
   st.innerHTML = "";
@@ -7100,6 +7143,103 @@ function tvGolf(S){
   }
 }
 
+/* v6.0 ゴルフの観客画面：操作画面の部品（お題カード・帯・記事の窓）をそのまま使って映す */
+let tvR = null;
+const TV_REAL_CSS = "::-webkit-scrollbar{display:none} html{scrollbar-width:none}" +
+  " a.tvFlash{outline:4px solid #ff3b30;outline-offset:2px;background:#ffe14d !important;color:#000 !important;border-radius:3px;animation:tvFl .3s ease-in-out 5 alternate}" +
+  " @keyframes tvFl{from{outline-color:#ff3b30}to{outline-color:#ffb300}}";
+function tvGolfReal(S){
+  document.body.classList.add("tvGolf");
+  if(S.theme === "light" || S.theme === "dark") document.documentElement.dataset.theme = S.theme;
+  else delete document.documentElement.dataset.theme;
+  state.screen = "game";
+  if(!tvR){
+    const who = mk("div", ""); who.id = "tvWho"; who.hidden = true;
+    const load = mk("div", "", T("loading")); load.id = "tvLoad"; load.hidden = true;
+    $("viewerWrap").append(who, load);
+    const res = mk("div", ""); res.id = "tvGolfRes"; res.hidden = true; document.body.append(res);
+    tvR = {fr:$("frame"), who, load, res, key:"", id:"", doc:null, pickN:null, holdUntil:0, want:null, lastSec:"", loading:false};
+  }
+  const R = tvR, art = S.art;
+  // お題カード（スロット中はカードの名前が回る）
+  for(const role of ["start", "goal"]){
+    const p = role === "start" ? S.sp : S.gp, card = $(role);
+    card.classList.toggle("slotting", !!(S.slot && S.slot[role]));
+    if(p){ state[role] = p; if(!(S.slot && S.slot[role])) fillCard(role); }
+    else if(!(S.slot && S.slot[role])){
+      state[role] = null;
+      card.querySelector(".title").textContent = "？";
+      card.querySelector(".extract").textContent = ""; card.querySelector("img").hidden = true; card.querySelector(".meta").textContent = "";
+    }
+    if(tvSlotEnded.has(role)) slotPopEl(card);
+  }
+  // 帯
+  const playing = !!(S.playing && state.start && state.goal);
+  setPlaying(playing);
+  $("strokeNum").textContent = String(art ? (art.strokes ?? S.strokes) : (S.strokes || 0));
+  if(S.clock) $("clockNum").textContent = S.clock;
+  if(S.clockLbl != null) $("clockLbl").textContent = S.clockLbl;
+  $("clockNum").classList.toggle("warn", !!S.warn);
+  state.route = (art && art.id !== "me") ? [] : (S.route2 || []);
+  if(state.route.length) drawRoute(); else $("route").textContent = S.lobby ? "" : (art && art.id !== "me" ? "" : T("routeHint"));
+  // 対戦の参加者ならび
+  const strip = $("mpStrip"); strip.innerHTML = "";
+  const pls = S.players || [];
+  strip.hidden = pls.length < 2;
+  pls.forEach(p => {
+    const c = mk("span", "chip" + (p.on ? " tvOn" : ""));
+    c.append(mk("b", "", (p.on ? "📺 " : "") + p.name), mk("span", "st", " " + T("sk", p.strokes || 0) + (p.done ? (p.success ? " ⛳" : " ✖") : "")));
+    strip.append(c);
+  });
+  // だれの画面か
+  R.who.hidden = !(art && art.by && pls.length > 1);
+  R.who.textContent = art && art.by ? T("tvScreenOf", art.by) : "";
+  // 記事が無いとき（ティーオフ前・待合室）
+  if(!art){
+    R.want = null; R.key = ""; R.doc = null;
+    $("placeholder").hidden = false;
+    $("placeholder").textContent = S.lobby ? T("tvLobby") : "";
+    if(!S.lobby) $("placeholder").innerHTML = T("placeholder");
+    R.fr.style.visibility = "hidden";
+  }else{
+    $("placeholder").hidden = true;
+    R.fr.style.visibility = "";
+  }
+  // 結果
+  R.res.innerHTML = ""; R.res.hidden = true;
+  if(art && art.id === "me" && S.result && !S.playing){
+    R.res.hidden = false; R.res.className = S.result.ok ? "" : "ng";
+    R.res.append(mk("div", "h", `${S.result.head}　${S.result.ok ? T("sk", S.result.strokes) : ""}`), mk("div", "s", T("timeLbl") + S.result.time));
+    if(S.result.best) R.res.append(mk("div", "best", S.result.best));
+  }
+  if(art){ R.want = art; tvRealStep(); }
+}
+async function tvRealStep(){
+  const A = tvR;
+  if(!A || A.loading || !A.want) return;
+  const w = A.want, key = w.id + "|" + w.t;
+  if(w.pick && w.pick.n !== A.pickN && w.id === A.id && A.doc){
+    A.pickN = w.pick.n;
+    if(tvFlashLink(A, w.pick.t)) A.holdUntil = Date.now() + 1500;
+  }
+  if(key !== A.key){
+    const wait = A.holdUntil - Date.now();
+    if(wait > 0){ clearTimeout(A.holdT); A.holdT = setTimeout(tvRealStep, wait + 20); return; }
+    A.loading = true; A.load.hidden = false;
+    try{
+      const p = await loadArticle(w.t);
+      A.doc = await fillFrame(A.fr, p, e => e.preventDefault(), TV_REAL_CSS);
+    }catch(e){ console.error(e); }
+    A.key = key; A.id = w.id; A.pickN = A.want && A.want.pick ? A.want.pick.n : null; A.lastSec = "";
+    A.loading = false; A.load.hidden = true;
+    setTimeout(tvRealStep, 250);
+    return;
+  }
+  if(Date.now() < A.holdUntil) return;
+  if(!A.want) return;
+  const s = JSON.stringify(w.sec);
+  if(s !== A.lastSec){ A.lastSec = s; artSecGo(A.fr, w.sec); }
+}
 /* v5.6 観客画面：上に帯、下にいまの記事（記事の窓は作り直さずに使い回す） */
 let tvA = null;
 const TV_ART_CSS = "html{zoom:1.25} ::-webkit-scrollbar{display:none} html{scrollbar-width:none}" +
